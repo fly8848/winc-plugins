@@ -178,7 +178,11 @@ def _make_handler() -> type[BaseHTTPRequestHandler]:
                 self._send(200, HTML_ERROR, {"Content-Type": "text/html; charset=utf-8"})
                 return
             if data is None:
-                self._send(404, b"Not Found")
+                parent = rel.rsplit("/", 1)[0] or "/"
+                if parent not in self.state.dirs:
+                    self._send(409, b"Conflict")
+                else:
+                    self._send(404, b"Not Found")
                 return
             self._send(
                 200,

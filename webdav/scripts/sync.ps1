@@ -325,9 +325,9 @@ function Do-Status {
     } else {
       Write-Output "Different"
     }
-  } elseif ($code -eq 404) {
+  } elseif ($code -eq 404 -or $code -eq 409) {
     Write-Output ("Remote url: " + $script:RemoteUrl)
-    Write-Output "Remote: not uploaded yet (HTTP 404)"
+    Write-Output "Remote: not uploaded yet (HTTP 404 or 409)"
     Write-LocalSummary
   } elseif ($code -eq 401 -or $code -eq 403) {
     Write-AuthError $code
@@ -360,7 +360,7 @@ function Do-Upload {
       Fail ("Could not create remote backup " + $bakUrl + " (HTTP " + $bakResp.Status + ").")
     }
     Write-Output ("Remote backup: " + $bakUrl)
-  } elseif ($remote.Status -eq 404) {
+  } elseif ($remote.Status -eq 404 -or $remote.Status -eq 409) {
     Ensure-RemoteParents
   } elseif ($remote.Status -eq 401 -or $remote.Status -eq 403) {
     Write-AuthError $remote.Status
@@ -392,7 +392,7 @@ function Do-Upload {
 
 function Do-Download {
   $resp = Invoke-Dav -Method 'GET' -Url $script:RemoteUrl -Body $null -ContentType ''
-  if ($resp.Status -eq 404) {
+  if ($resp.Status -eq 404 -or $resp.Status -eq 409) {
     Fail ("Remote config not found at " + $script:RemoteUrl + " (HTTP 404). Run Upload Config first.")
   } elseif ($resp.Status -eq 401 -or $resp.Status -eq 403) {
     Write-AuthError $resp.Status

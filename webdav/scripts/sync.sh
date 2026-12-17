@@ -258,9 +258,9 @@ do_status() {
         printf 'Different\n'
       fi
       ;;
-    404)
+    404|409)
       printf 'Remote url: %s\n' "$REMOTE_URL"
-      printf 'Remote: not uploaded yet (HTTP 404)\n'
+      printf 'Remote: not uploaded yet (HTTP 404 or 409)\n'
       print_local_summary
       ;;
     401|403)
@@ -322,7 +322,7 @@ do_upload() {
       put_file "$REMOTE_URL.bak" "$TMP_DIR/remote" "create remote backup $REMOTE_URL.bak"
       printf 'Remote backup: %s.bak\n' "$REMOTE_URL"
       ;;
-    404)
+    404|409)
       ensure_remote_parents
       ;;
     401|403)
@@ -354,7 +354,7 @@ do_download() {
   dav_call GET "$REMOTE_URL" "$TMP_DIR/download"
   case "$LAST_CODE" in
     200) ;;
-    404) fail "Remote config not found at $REMOTE_URL (HTTP 404). Run Upload Config first." ;;
+    404|409) fail "Remote config not found at $REMOTE_URL (HTTP 404 or 409). Run Upload Config first." ;;
     401|403) print_auth_error "$LAST_CODE" ;;
     *) fail "Remote server returned HTTP $LAST_CODE for $REMOTE_URL." ;;
   esac
